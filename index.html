@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punto Seguro - Acceso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FAF6F0', papel: '#FFFDF9', pergamino: '#F4ECE1',
+            borde: '#DFD3C3', cacao: '#3B261D', cafe: '#5C3A21',
+            caramelo: '#A66E4E', carameloClaro: '#EADCD0'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FAF6F0; color: #3B261D; font-family: 'Inter', system-ui, sans-serif; }
+    .font-serif-title { font-family: 'Playfair Display', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-papel border border-borde rounded-3xl shadow-md overflow-hidden">
+    <!-- Encabezado -->
+    <div class="bg-pergamino px-6 py-7 border-b border-borde text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-cafe text-papel flex items-center justify-center shadow-sm mb-3">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <h1 class="font-serif-title text-3xl font-bold text-cacao">Punto Seguro</h1>
+      <p class="text-xs sm:text-sm text-caramelo italic mt-1">Un lugar para sacarte las dudas sin vergüenza y a tu ritmo</p>
+    </div>
+
+    <!-- Pestañas Iniciar Sesión / Registrarse -->
+    <div class="grid grid-cols-2 border-b border-borde bg-crema/60">
+      <button id="tabLogin" onclick="setMode('login')" class="py-3 text-sm font-semibold border-b-2 border-cafe text-cafe transition-colors">
+        Iniciar sesión
+      </button>
+      <button id="tabRegister" onclick="setMode('register')" class="py-3 text-sm font-medium border-b-2 border-transparent text-cacao/60 hover:text-cacao transition-colors">
+        Registrarse
+      </button>
+    </div>
+
+    <!-- Formulario: Iniciar Sesión -->
+    <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-5">
+      <div>
+        <label for="profileSelect" class="block text-sm font-semibold text-cacao mb-1.5">Seleccioná tu perfil</label>
+        <select id="profileSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo">
+        </select>
+        <p class="text-xs text-cacao/65 mt-2">Los perfiles de prueba ya están cargados. También podés crear uno nuevo en la pestaña <strong>Registrarse</strong>.</p>
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold shadow-sm transition-colors">
+        Ingresar a Punto Seguro
+      </button>
+    </form>
+
+    <!-- Formulario: Registrarse -->
+    <form id="registerForm" onsubmit="handleRegister(event)" class="p-6 space-y-4 hidden">
+      <div>
+        <label class="block text-sm font-semibold text-cacao mb-1.5">Soy...</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-borde bg-crema cursor-pointer has-[:checked]:border-cafe has-[:checked]:bg-pergamino">
+            <input type="radio" name="regRole" value="student" checked onchange="toggleRoleFields()" class="accent-cafe" />
+            <span class="text-sm font-semibold">🎓 Estudiante</span>
+          </label>
+          <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-borde bg-crema cursor-pointer has-[:checked]:border-cafe has-[:checked]:bg-pergamino">
+            <input type="radio" name="regRole" value="teacher" onchange="toggleRoleFields()" class="accent-cafe" />
+            <span class="text-sm font-semibold">👨‍🏫 Docente</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="regName" class="block text-sm font-semibold text-cacao mb-1">Nombre y apellido</label>
+        <input type="text" id="regName" required placeholder="Ej. Ana López" class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo" />
+      </div>
+
+      <div>
+        <label for="regInstitution" class="block text-sm font-semibold text-cacao mb-1">Centro educacional</label>
+        <input type="text" id="regInstitution" required placeholder="Universidad / Instituto" class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo" />
+      </div>
+
+      <div>
+        <label id="regYearLabel" for="regYear" class="block text-sm font-semibold text-cacao mb-1">Año que estás cursando</label>
+        <select id="regYear" required class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo">
+          <option value="1° año">1° año</option>
+          <option value="2° año">2° año</option>
+          <option value="3° año">3° año</option>
+          <option value="4° año">4° año</option>
+          <option value="5° año">5° año</option>
+        </select>
+      </div>
+
+      <div id="subjectField" class="hidden">
+        <label for="regSubject" class="block text-sm font-semibold text-cacao mb-1">Materia que dictás</label>
+        <input type="text" id="regSubject" placeholder="Ej. Algoritmos y Estructuras" class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo" />
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold shadow-sm transition-colors">
+        Crear cuenta e ingresar
+      </button>
+    </form>
+  </div>
+
+  <p class="text-xs text-cacao/60 mt-6 text-center">Proyecto Final Práctica Profesionalizante I · 1° Año Desarrollo de Software</p>
+
+  <script>
+    const STORAGE_KEY = 'punto_seguro_app_v10';
+    const SESSION_KEY = 'punto_seguro_session_v10';
+
+    function getDefaultData() {
+      return {
+        students: [
+          { id: 'est-sophia', name: 'Sophia Murphy', institution: 'Universidad / Instituto', year: '1° año' },
+          { id: 'est-lucas', name: 'Lucas Fernández', institution: 'Universidad / Instituto', year: '1° año' },
+          { id: 'est-mateo', name: 'Mateo Silva', institution: 'Universidad / Instituto', year: '1° año' }
+        ],
+        professors: [
+          {
+            id: 'prof-Perez',
+            name: 'Prof. Hugo Perez',
+            subject: 'Programación',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Organización de horarios y estudio', 'Contención emocional'],
+            schedule: 'Lunes y Miércoles de 19:00 a 21:00 hs · Respuesta en menos de 24 hs'
+          },
+          {
+            id: 'prof-Gutierrez',
+            name: 'Prof. Josefina Gutierrez',
+            subject: 'Práctica Profesionalizante',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Organización de horarios y estudio', 'Becas y ayudas económicas'],
+            schedule: 'Martes y Jueves de 18:30 a 20:30 hs'
+          },
+          {
+            id: 'prof-Méndez',
+            name: 'Prof. Laura Méndez',
+            subject: 'Base de Datos',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Organización de horarios y estudio'],
+            schedule: 'Miércoles y Viernes de 19:00 a 21:30 hs'
+          },
+          {
+            id: 'prof-martin',
+            name: 'Prof. Martín Gómez',
+            subject: 'Sistemas Operativos',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Contención emocional'],
+            schedule: 'Lunes y Jueves de 20:00 a 22:00 hs'
+          },
+          {
+            id: 'prof-Rodriguez',
+            name: 'Prof. Marta Rodriguez',
+            subject: 'Matemática',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Becas y ayudas económicas'],
+            schedule: 'Lunes y Jueves de 20:00 a 22:00 hs'
+          },
+          {
+            id: 'prof-Nicolas',
+            name: 'Prof. Erica Nicolas',
+            subject: 'Literatura',
+            institution: 'Universidad / Instituto',
+            year: '1° año',
+            areas: ['Dudas académicas', 'Contención emocional', 'Organización de horarios y estudio'],
+            schedule: 'Lunes y Jueves de 20:00 a 22:00 hs'
+          }
+        ],
+        consultations: [
+          {
+            id: 'cons-1',
+            professorId: 'prof-Perez',
+            area: 'Organización de horarios y estudio',
+            status: 'Respondida',
+            isAnonymous: true,
+            studentName: 'Sophia Murphy',
+            createdAt: '05/12/2026 19:40',
+            messages: [
+              { sender: 'student', text: 'Hola profe, me da un poco de vergüenza preguntar en clase pero siento que no llego con los tiempos para estudiar Programación y las demás materias del turno noche. ¿Cómo me recomienda organizar las horas de práctica?', date: '05/12/2026 19:40' },
+              { sender: 'teacher', text: '¡Hola! Qué bueno que te animaste a escribir, es súper normal al principio. Te recomiendo dividir la práctica en bloques cortos de 40 minutos día por medio, priorizando resolver 2 ejercicios simples antes de pasar a temas nuevos. Si querés que armemos juntos un plan para esta semana, podés revelar tu identidad y lo vemos paso a paso.', date: '05/12/2026 20:15' }
+            ]
+          },
+          {
+            id: 'cons-3',
+            professorId: 'prof-Perez',
+            area: 'Dudas académicas',
+            status: 'Pendiente',
+            isAnonymous: false,
+            studentName: 'Lucas Fernández',
+            createdAt: '06/12/2026 20:05',
+            messages: [
+              { sender: 'student', text: 'Hola profe, me quedé trabado con los arreglos y funciones del TP de Programación. ¿Podemos revisarlo en su próximo horario de consulta?', date: '06/12/2026 20:05' }
+            ]
+          },
+          {
+            id: 'cons-4',
+            professorId: 'prof-Perez',
+            area: 'Contención emocional',
+            status: 'Resuelta',
+            isAnonymous: false,
+            studentName: 'Mateo Silva',
+            createdAt: '02/12/2026 18:30',
+            messages: [
+              { sender: 'student', text: 'Profe, la semana pasada pensé en dejar la materia porque me frustré con el primer parcial. Gracias por el tiempo para charlarlo.', date: '02/12/2026 18:30' },
+              { sender: 'teacher', text: '¡Me alegra muchísimo que hayas seguido adelante, Mateo! Cualquier otra traba que surja antes del final, volveme a escribir por acá.', date: '02/12/2026 19:10' }
+            ]
+          },
+          {
+            id: 'cons-5',
+            professorId: 'prof-Gutierrez',
+            area: 'Dudas académicas',
+            status: 'Pendiente',
+            isAnonymous: true,
+            studentName: 'Camila Torres',
+            createdAt: '06/12/2026 19:15',
+            messages: [
+              { sender: 'student', text: 'Profe, tengo dudas sobre cómo redactar los criterios de aceptación de las historias de usuario para el documento final.', date: '06/12/2026 19:15' }
+            ]
+          },
+          {
+            id: 'cons-6',
+            professorId: 'prof-Gutierrez',
+            area: 'Becas y ayudas económicas',
+            status: 'Respondida',
+            isAnonymous: true,
+            studentName: 'Tomás Vega',
+            createdAt: '04/12/2026 18:50',
+            messages: [
+              { sender: 'student', text: 'Hola profe, ¿sabe si todavía está abierta la inscripción a las becas de transporte para estudiantes del turno noche?', date: '04/12/2026 18:50' },
+              { sender: 'teacher', text: '¡Hola! Sí, sigue abierta hasta fin de mes. Si revelás tu identidad te paso el formulario institucional y te ayudo a revisarlo.', date: '04/12/2026 19:30' }
+            ]
+          },
+          {
+            id: 'cons-7',
+            professorId: 'prof-Gutierrez',
+            area: 'Organización de horarios y estudio',
+            status: 'Resuelta',
+            isAnonymous: false,
+            studentName: 'Valentina Ruiz',
+            createdAt: '01/12/2026 20:00',
+            messages: [
+              { sender: 'student', text: 'Gracias profe por la devolución del prototipo, ya corregí el diagrama de flujo.', date: '01/12/2026 20:00' },
+              { sender: 'teacher', text: '¡Excelente trabajo, Valentina! Quedó muy claro.', date: '01/12/2026 20:20' }
+            ]
+          },
+          {
+            id: 'cons-2',
+            professorId: 'prof-Méndez',
+            area: 'Dudas académicas',
+            status: 'Pendiente',
+            isAnonymous: true,
+            studentName: 'Sophia Murphy',
+            createdAt: '06/12/2026 18:10',
+            messages: [
+              { sender: 'student', text: 'Profe, me trabé entendiendo cuándo conviene usar un INNER JOIN en lugar de un LEFT JOIN en SQL. ¿Tendrá algún ejemplo sencillo?', date: '06/12/2026 18:10' }
+            ]
+          },
+          {
+            id: 'cons-8',
+            professorId: 'prof-Méndez',
+            area: 'Organización de horarios y estudio',
+            status: 'Respondida',
+            isAnonymous: true,
+            studentName: 'Julián Castro',
+            createdAt: '05/12/2026 19:00',
+            messages: [
+              { sender: 'student', text: '¿Qué temas entran sí o sí en el final oral de Base de Datos?', date: '05/12/2026 19:00' },
+              { sender: 'teacher', text: 'Hola, entran modelo relacional, claves primarias/foráneas y consultas SELECT con agrupaciones. Si querés practicar juntos, revelá tu nombre y coordinamos.', date: '05/12/2026 19:45' }
+            ]
+          },
+          {
+            id: 'cons-9',
+            professorId: 'prof-martin',
+            area: 'Dudas académicas',
+            status: 'Pendiente',
+            isAnonymous: false,
+            studentName: 'Lucas Fernández',
+            createdAt: '06/12/2026 20:30',
+            messages: [
+              { sender: 'student', text: 'Profe, no me queda clara la diferencia entre proceso e hilo para el parcial.', date: '06/12/2026 20:30' }
+            ]
+          },
+          {
+            id: 'cons-10',
+            professorId: 'prof-martin',
+            area: 'Contención emocional',
+            status: 'Respondida',
+            isAnonymous: true,
+            studentName: 'Camila Torres',
+            createdAt: '03/12/2026 21:00',
+            messages: [
+              { sender: 'student', text: 'Me cuesta mucho seguir el ritmo de la materia trabajando todo el día.', date: '03/12/2026 21:00' },
+              { sender: 'teacher', text: 'Te entiendo perfectamente. Podemos armar una guía resumida con los puntos clave; cuando te sientas cómoda revelá tu identidad y te la envío.', date: '03/12/2026 21:25' }
+            ]
+          },
+          {
+            id: 'cons-11',
+            professorId: 'prof-Rodriguez',
+            area: 'Dudas académicas',
+            status: 'Pendiente',
+            isAnonymous: true,
+            studentName: 'Tomás Vega',
+            createdAt: '06/12/2026 17:45',
+            messages: [
+              { sender: 'student', text: 'Hola profe, me trabé en el ejercicio 4 de tablas de verdad. ¿Puedo verlo antes de la mesa?', date: '06/12/2026 17:45' }
+            ]
+          },
+          {
+            id: 'cons-12',
+            professorId: 'prof-Rodriguez',
+            area: 'Becas y ayudas económicas',
+            status: 'Resuelta',
+            isAnonymous: false,
+            studentName: 'Mateo Silva',
+            createdAt: '01/12/2026 19:10',
+            messages: [
+              { sender: 'student', text: 'Profe, ya pude presentar la constancia de alumno regular para la beca. ¡Muchas gracias!', date: '01/12/2026 19:10' },
+              { sender: 'teacher', text: '¡Qué buena noticia, Mateo! Éxitos con los finales.', date: '01/12/2026 19:40' }
+            ]
+          },
+          {
+            id: 'cons-13',
+            professorId: 'prof-Nicolas',
+            area: 'Organización de horarios y estudio',
+            status: 'Pendiente',
+            isAnonymous: true,
+            studentName: 'Valentina Ruiz',
+            createdAt: '06/12/2026 18:20',
+            messages: [
+              { sender: 'student', text: 'Profe, ¿cómo me recomienda resumir los textos largos de la unidad 3 para el examen?', date: '06/12/2026 18:20' }
+            ]
+          },
+          {
+            id: 'cons-14',
+            professorId: 'prof-Nicolas',
+            area: 'Contención emocional',
+            status: 'Respondida',
+            isAnonymous: true,
+            studentName: 'Julián Castro',
+            createdAt: '04/12/2026 20:10',
+            messages: [
+              { sender: 'student', text: 'Me da muchos nervios rendir oral la semana que viene.', date: '04/12/2026 20:10' },
+              { sender: 'teacher', text: 'Es totalmente normal. Si revelás tu identidad podemos hacer un simulacro corto de 5 minutos para que llegues más tranquilo.', date: '04/12/2026 20:35' }
+            ]
+          }
+        ],
+        events: [
+          // --- Sophia Murphy ---
+          { id: 'ev-1', studentName: 'Sophia Murphy', title: 'Examen Final Práctica Profesionalizante I', subject: 'Práctica Profesionalizante I', type: 'Examen', date: '2026-12-15', time: '17:00' },
+          { id: 'ev-2', studentName: 'Sophia Murphy', title: 'Repaso SQL Base de Datos', subject: 'Base de Datos', type: 'Bloque de estudio', date: '2026-12-10', time: '19:30' },
+          { id: 'ev-3', studentName: 'Sophia Murphy', title: 'Entrega TP Programación', subject: 'Programación', type: 'Entrega', date: '2026-12-12', time: '23:59' },
+
+          // --- Lucas Fernández ---
+          { id: 'ev-4', studentName: 'Lucas Fernández', title: 'Parcial de Arreglos y Funciones', subject: 'Programación', type: 'Examen', date: '2026-12-14', time: '19:00' },
+          { id: 'ev-5', studentName: 'Lucas Fernández', title: 'Práctica de Procesos e Hilos', subject: 'Sistemas Operativos', type: 'Bloque de estudio', date: '2026-12-11', time: '20:30' },
+          { id: 'ev-6', studentName: 'Lucas Fernández', title: 'Entrega Guía de Ejercicios Python', subject: 'Programación', type: 'Entrega', date: '2026-12-13', time: '22:00' },
+
+          // --- Mateo Silva ---
+          { id: 'ev-7', studentName: 'Mateo Silva', title: 'Final Oral de Matemática', subject: 'Matemática', type: 'Examen', date: '2026-12-16', time: '18:30' },
+          { id: 'ev-8', studentName: 'Mateo Silva', title: 'Resumen Unidad 3 Literatura', subject: 'Literatura', type: 'Bloque de estudio', date: '2026-12-09', time: '18:00' },
+          { id: 'ev-9', studentName: 'Mateo Silva', title: 'Entrega Trabajo de Tablas de Verdad', subject: 'Matemática', type: 'Entrega', date: '2026-12-11', time: '21:00' }
+        ]
+      };
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const init = getDefaultData();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+        return init;
+      }
+      return JSON.parse(raw);
+    }
+
+    function populateProfiles() {
+      const data = loadData();
+      const select = document.getElementById('profileSelect');
+      let html = '<optgroup label="🎓 Estudiantes">';
+      data.students.forEach(s => {
+        const extra = s.institution ? ` · ${s.institution} (${s.year || '1° año'})` : '';
+        html += `<option value="student|${s.id}|${s.name}">🎓 ${s.name}${extra}</option>`;
+      });
+      html += '</optgroup><optgroup label="👨‍🏫 Docentes">';
+      data.professors.forEach(p => {
+        const extra = p.institution ? ` · ${p.institution}` : '';
+        html += `<option value="teacher|${p.id}|${p.name}">👨‍🏫 ${p.name} — ${p.subject}${extra}</option>`;
+      });
+      html += '</optgroup>';
+      select.innerHTML = html;
+    }
+
+    function setMode(mode) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabReg = document.getElementById('tabRegister');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'py-3 text-sm font-semibold border-b-2 border-cafe text-cafe transition-colors';
+        tabReg.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-cacao/60 hover:text-cacao transition-colors';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-3 text-sm font-semibold border-b-2 border-cafe text-cafe transition-colors';
+        tabLogin.className = 'py-3 text-sm font-medium border-b-2 border-transparent text-cacao/60 hover:text-cacao transition-colors';
+      }
+    }
+
+    function toggleRoleFields() {
+      const role = document.querySelector('input[name="regRole"]:checked').value;
+      const field = document.getElementById('subjectField');
+      const input = document.getElementById('regSubject');
+      const yearLabel = document.getElementById('regYearLabel');
+      const yearSelect = document.getElementById('regYear');
+
+      const baseYears = ['1° año', '2° año', '3° año', '4° año', '5° año'];
+      if (role === 'teacher') {
+        field.classList.remove('hidden');
+        input.required = true;
+        yearLabel.textContent = 'Año en el que das clases';
+        yearSelect.innerHTML = [...baseYears, 'Varios años']
+          .map(y => `<option value="${y}">${y}</option>`).join('');
+      } else {
+        field.classList.add('hidden');
+        input.required = false;
+        yearLabel.textContent = 'Año que estás cursando';
+        yearSelect.innerHTML = baseYears
+          .map(y => `<option value="${y}">${y}</option>`).join('');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const [role, id, name] = document.getElementById('profileSelect').value.split('|');
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role, id, name }));
+      window.location.href = role === 'student' ? 'estudiante.html' : 'docente.html';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const role = document.querySelector('input[name="regRole"]:checked').value;
+      const rawName = document.getElementById('regName').value.trim();
+      const institution = document.getElementById('regInstitution').value.trim();
+      const year = document.getElementById('regYear').value;
+      const subject = document.getElementById('regSubject').value.trim();
+      if (!rawName || !institution) return;
+
+      const data = loadData();
+      if (role === 'student') {
+        const id = 'est-' + Date.now();
+        data.students.push({ id, name: rawName, institution, year });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'student', id, name: rawName, institution, year }));
+        window.location.href = 'estudiante.html';
+      } else {
+        const id = 'prof-' + Date.now();
+        const profName = rawName.startsWith('Prof.') ? rawName : 'Prof. ' + rawName;
+        data.professors.push({
+          id,
+          name: profName,
+          subject: subject || 'Tutoría General',
+          institution,
+          year,
+          areas: ['Dudas académicas', 'Organización de horarios y estudio'],
+          schedule: 'A confirmar desde Mi Disponibilidad'
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'teacher', id, name: profName, institution, year }));
+        window.location.href = 'docente.html';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateProfiles();
+      toggleRoleFields();
+    });
+  </script>
+</body>
+</html>
