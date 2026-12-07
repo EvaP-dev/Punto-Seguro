@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punto Seguro - Docente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FAF6F0', papel: '#FFFDF9', pergamino: '#F4ECE1',
+            borde: '#DFD3C3', cacao: '#3B261D', cafe: '#5C3A21',
+            caramelo: '#A66E4E', carameloClaro: '#EADCD0',
+            ambarBg: '#FEF3C7', ambarTxt: '#92400E',
+            azulBg: '#E6EEF4', azulTxt: '#2C4C66',
+            olivaBg: '#E8F0E5', olivaTxt: '#3A5A40'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FAF6F0; color: #3B261D; font-family: 'Inter', system-ui, sans-serif; }
+    .font-serif-title { font-family: 'Playfair Display', Georgia, serif; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <header class="bg-papel border-b border-borde sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-cafe text-papel flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-title text-2xl font-bold text-cacao leading-tight">Punto Seguro</h1>
+          <p class="text-xs sm:text-sm text-caramelo italic">Panel de Acompañamiento Docente</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 self-start sm:self-auto">
+        <span id="userBadge" class="px-3.5 py-2 rounded-xl bg-pergamino border border-borde text-xs sm:text-sm font-semibold text-cacao"></span>
+        <button onclick="logout()" class="px-3.5 py-2 rounded-xl border border-borde bg-papel hover:bg-carameloClaro text-xs sm:text-sm font-semibold text-cafe transition-colors">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-crema/70 border-t border-borde">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-2 overflow-x-auto" id="subNavContainer"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div id="appContent" class="fade-in"></div>
+  </main>
+
+  <footer class="bg-papel border-t border-borde mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-cacao/70 text-center sm:text-left">
+      <strong>Punto Seguro</strong> — Portal Docente · Práctica Profesionalizante I
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    const STORAGE_KEY = 'punto_seguro_app_v10';
+    const SESSION_KEY = 'punto_seguro_session_v10';
+    const ALL_AREAS = ['Dudas académicas', 'Organización de horarios y estudio', 'Contención emocional', 'Becas y ayudas económicas'];
+
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null') || { role: 'teacher', id: 'prof-Perez', name: 'Prof. Hugo Perez' };
+    const CURRENT_TEACHER_ID = session.id;
+    const TEACHER_NAME = session.name;
+
+    let state = {
+      tab: 'inbox',
+      inboxStatus: 'Todas',
+      inboxArea: 'Todas',
+      trackingSearch: '',
+      data: loadData()
+    };
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { window.location.href = 'index.html'; return { professors: [], consultations: [], events: [] }; }
+      return JSON.parse(raw);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state.data = loadData();
+        render();
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = 'index.html';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#039;');
+    }
+
+    function getNowFormatted() {
+      const now = new Date();
+      return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'bg-cacao text-papel px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 fade-in border border-cafe';
+      t.innerHTML = `<span>✓</span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Pendiente') return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ambarBg text-ambarTxt border border-amber-200">Pendiente</span>`;
+      if (status === 'Respondida') return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-azulBg text-azulTxt border border-slate-300">Respondida</span>`;
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-olivaBg text-olivaTxt border border-emerald-200">Resuelta</span>`;
+    }
+
+    function switchTab(t) { state.tab = t; render(); }
+
+    function renderNavigation() {
+      document.getElementById('userBadge').textContent = `👨‍🏫 ${TEACHER_NAME}`;
+      const pending = state.data.consultations.filter(c => c.professorId === CURRENT_TEACHER_ID && c.status === 'Pendiente').length;
+      const tabs = [
+        { id: 'inbox', label: `Bandeja de Consultas (${pending} pendientes)`, icon: '📥' },
+        { id: 'tracking', label: 'Seguimiento de Casos', icon: '📋' },
+        { id: 'availability', label: 'Mi Disponibilidad', icon: '🕒' }
+      ];
+      document.getElementById('subNavContainer').innerHTML = tabs.map(t => `
+        <button onclick="switchTab('${t.id}')" class="px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+          t.id === state.tab ? 'border-cafe text-cafe font-semibold' : 'border-transparent text-cacao/70 hover:text-cacao'
+        }"><span>${t.icon}</span><span>${t.label}</span></button>
+      `).join('');
+    }
+
+    function renderInbox() {
+      const mine = state.data.consultations.filter(c => c.professorId === CURRENT_TEACHER_ID);
+      const filtered = mine.filter(c =>
+        (state.inboxStatus === 'Todas' || c.status === state.inboxStatus) &&
+        (state.inboxArea === 'Todas' || c.area === state.inboxArea)
+      );
+      return `
+        <section class="space-y-6">
+          <div class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+            <div>
+              <h2 class="font-serif-title text-2xl font-bold text-cacao">Bandeja de Consultas</h2>
+              <p class="text-sm text-cacao/75 mt-1">Consultas dirigidas a <strong>${escapeHtml(TEACHER_NAME)}</strong>.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4">
+              <div class="flex-1 flex flex-wrap gap-1.5 items-center">
+                ${['Todas', 'Pendiente', 'Respondida', 'Resuelta'].map(st => `
+                  <button onclick="setInboxStatus('${st}')" class="px-3 py-1.5 rounded-full text-xs font-medium border ${
+                    state.inboxStatus === st ? 'bg-cafe text-papel border-cafe' : 'bg-pergamino text-cacao border-borde'
+                  }">${st}</button>
+                `).join('')}
+              </div>
+              <select onchange="setInboxArea(this.value)" class="sm:w-64 px-3 py-1.5 rounded-xl border border-borde bg-crema text-xs sm:text-sm">
+                ${['Todas', ...ALL_AREAS].map(a => `<option value="${a}" ${state.inboxArea === a ? 'selected' : ''}>${a}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          ${filtered.length === 0 ? `<div class="bg-papel border border-borde rounded-2xl p-10 text-center text-sm text-cacao/70">No hay consultas para mostrar.</div>` : filtered.map(c => `
+            <article class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borde/70">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-serif-title text-lg font-bold text-cacao">${c.isAnonymous ? 'Estudiante Anónimo' : escapeHtml(c.studentName)}</h3>
+                    ${getStatusBadge(c.status)}
+                  </div>
+                  <p class="text-xs text-cacao/70 mt-1"><strong>Área:</strong> ${escapeHtml(c.area)} · <strong>Recibida:</strong> ${escapeHtml(c.createdAt)}</p>
+                </div>
+                ${c.status !== 'Resuelta'
+                  ? `<button onclick="markResolved('${c.id}')" class="px-3.5 py-1.5 rounded-xl border border-emerald-300 bg-olivaBg text-olivaTxt text-xs font-semibold">✓ Marcar como resuelta</button>`
+                  : `<button onclick="reopenCase('${c.id}')" class="px-3.5 py-1.5 rounded-xl border border-borde bg-pergamino text-cafe text-xs font-semibold">↺ Reabrir caso</button>`}
+              </div>
+              <div class="space-y-3">
+                ${c.messages.map(m => {
+                  const isT = m.sender === 'teacher';
+                  return `
+                    <div class="flex flex-col ${isT ? 'items-end' : 'items-start'}">
+                      <div class="max-w-2xl rounded-2xl px-4 py-3 text-sm border ${isT ? 'bg-pergamino border-borde' : 'bg-crema border-caramelo/30'}">
+                        <p class="text-xs font-semibold mb-1 ${isT ? 'text-cafe' : 'text-caramelo'}">${isT ? `Vos (${TEACHER_NAME})` : (c.isAnonymous ? 'Estudiante Anónimo' : escapeHtml(c.studentName))} · <span class="font-normal opacity-75">${escapeHtml(m.date)}</span></p>
+                        <p>${escapeHtml(m.text)}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${c.status !== 'Resuelta' ? `
+                <form onsubmit="sendReply(event, '${c.id}')" class="pt-3 border-t border-borde/70 flex flex-col sm:flex-row gap-2">
+                  <input type="text" id="tReply-${c.id}" required placeholder="Escribí una respuesta orientadora..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm" />
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Enviar respuesta</button>
+                </form>
+              ` : ''}
+            </article>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function setInboxStatus(s) { state.inboxStatus = s; render(); }
+    function setInboxArea(a) { state.inboxArea = a; render(); }
+
+    function sendReply(e, id) {
+      e.preventDefault();
+      const text = document.getElementById(`tReply-${id}`).value.trim();
+      if (!text) return;
+      const c = state.data.consultations.find(i => i.id === id);
+      if (!c) return;
+      c.messages.push({ sender: 'teacher', text, date: getNowFormatted() });
+      c.status = 'Respondida';
+      saveData(); render(); showToast('Respuesta enviada.');
+    }
+
+    function markResolved(id) {
+      const c = state.data.consultations.find(i => i.id === id);
+      if (!c) return;
+      c.status = 'Resuelta';
+      saveData(); render(); showToast('Consulta marcada como resuelta.');
+    }
+
+    function reopenCase(id) {
+      const c = state.data.consultations.find(i => i.id === id);
+      if (!c) return;
+      c.status = 'Respondida';
+      saveData(); render(); showToast('Caso reabierto.');
+    }
+
+    function renderTracking() {
+      const q = state.trackingSearch.trim().toLowerCase();
+      const mine = state.data.consultations.filter(c => {
+        if (c.professorId !== CURRENT_TEACHER_ID) return false;
+        if (!q) return true;
+        return (!c.isAnonymous && c.studentName.toLowerCase().includes(q)) || c.area.toLowerCase().includes(q);
+      });
+      const active = mine.filter(c => c.status !== 'Resuelta');
+      const closed = mine.filter(c => c.status === 'Resuelta');
+
+      return `
+        <section class="space-y-6">
+          <div class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif-title text-2xl font-bold text-cacao">Seguimiento de Casos</h2>
+            <p class="text-sm text-cacao/75 mt-1">Controlá los casos activos y el historial de casos cerrados.</p>
+            <div class="mt-4 relative">
+              <input type="text" id="trackInput" value="${escapeHtml(state.trackingSearch)}" oninput="updateTrack(this.value)" placeholder="Buscar por estudiante o área..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-borde bg-crema text-sm" />
+              <span class="absolute left-3.5 top-2.5 text-caramelo">🔍</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-serif-title text-lg font-bold text-cacao">Casos activos en seguimiento (${active.length})</h3>
+            ${active.length === 0 ? `<div class="bg-papel border border-borde rounded-2xl p-8 text-center text-sm text-cacao/70">No hay casos activos.</div>` : active.map(c => {
+              const badge = c.status === 'Pendiente'
+                ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ambarBg text-ambarTxt border border-amber-200">⚠️ Aún no respondido</span>`
+                : (c.isAnonymous
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pergamino text-cafe border border-borde">⏳ Esperando revelación del alumno</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-olivaBg text-olivaTxt border border-emerald-200">✓ Identidad revelada</span>`);
+              return `
+                <article class="bg-papel border border-borde rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="font-serif-title text-lg font-bold text-cacao">${c.isAnonymous ? 'Estudiante Anónimo' : escapeHtml(c.studentName)}</h4>
+                      ${badge}
+                    </div>
+                    <p class="text-xs text-caramelo font-medium mt-1">${escapeHtml(c.area)} · ${c.messages.length} mensajes</p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="switchTab('inbox')" class="px-3.5 py-2 rounded-xl border border-borde bg-pergamino text-cafe text-xs font-semibold">Ver en bandeja</button>
+                    <button onclick="markResolved('${c.id}')" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-olivaBg text-olivaTxt text-xs font-semibold">✓ Marcar resuelta</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <h3 class="font-serif-title text-lg font-bold text-cacao">Historial de casos cerrados (${closed.length})</h3>
+            ${closed.length === 0 ? `<div class="bg-papel border border-borde rounded-2xl p-8 text-center text-sm text-cacao/70">No hay casos cerrados.</div>` : closed.map(c => `
+              <article class="bg-papel/80 border border-borde rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-serif-title text-lg font-bold text-cacao">${c.isAnonymous ? 'Estudiante Anónimo' : escapeHtml(c.studentName)}</h4>
+                    ${getStatusBadge(c.status)}
+                  </div>
+                  <p class="text-xs text-caramelo font-medium mt-1">${escapeHtml(c.area)} · ${c.messages.length} mensajes</p>
+                </div>
+                <button onclick="reopenCase('${c.id}')" class="px-3.5 py-2 rounded-xl border border-borde bg-pergamino text-cafe text-xs font-semibold">↺ Reabrir caso</button>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function updateTrack(v) {
+      state.trackingSearch = v;
+      renderContent();
+      const el = document.getElementById('trackInput');
+      if (el) { el.focus(); el.setSelectionRange(v.length, v.length); }
+    }
+
+    function renderAvailability() {
+      const prof = state.data.professors.find(p => p.id === CURRENT_TEACHER_ID);
+      if (!prof) return '';
+      return `
+        <section class="max-w-2xl mx-auto">
+          <form onsubmit="saveAvail(event)" class="bg-papel border border-borde rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+            <div>
+              <h2 class="font-serif-title text-2xl font-bold text-cacao">Mi Disponibilidad</h2>
+              <p class="text-sm text-cacao/75 mt-1">Los cambios se reflejan al instante en el Directorio de Estudiantes.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${ALL_AREAS.map(a => `
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-borde bg-crema cursor-pointer">
+                  <input type="checkbox" name="tAreas" value="${escapeHtml(a)}" ${prof.areas.includes(a) ? 'checked' : ''} class="w-4 h-4 accent-cafe" />
+                  <span class="text-sm font-medium text-cacao">${escapeHtml(a)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-cacao mb-1">Horarios de atención</label>
+              <input type="text" id="tSchedule" required value="${escapeHtml(prof.schedule)}" class="w-full px-4 py-2.5 rounded-xl border border-borde bg-crema text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Guardar disponibilidad</button>
+          </form>
+        </section>
+      `;
+    }
+
+    function saveAvail(e) {
+      e.preventDefault();
+      const prof = state.data.professors.find(p => p.id === CURRENT_TEACHER_ID);
+      if (!prof) return;
+      prof.areas = Array.from(document.querySelectorAll('input[name="tAreas"]:checked')).map(cb => cb.value);
+      prof.schedule = document.getElementById('tSchedule').value.trim();
+      saveData(); render(); showToast('Disponibilidad actualizada.');
+    }
+
+    function renderContent() {
+      const el = document.getElementById('appContent');
+      if (state.tab === 'inbox') el.innerHTML = renderInbox();
+      else if (state.tab === 'tracking') el.innerHTML = renderTracking();
+      else el.innerHTML = renderAvailability();
+    }
+    function render() { renderNavigation(); renderContent(); }
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

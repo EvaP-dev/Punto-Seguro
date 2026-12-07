@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punto Seguro - Estudiante</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FAF6F0', papel: '#FFFDF9', pergamino: '#F4ECE1',
+            borde: '#DFD3C3', cacao: '#3B261D', cafe: '#5C3A21',
+            caramelo: '#A66E4E', carameloClaro: '#EADCD0',
+            ambarBg: '#FEF3C7', ambarTxt: '#92400E',
+            azulBg: '#E6EEF4', azulTxt: '#2C4C66',
+            olivaBg: '#E8F0E5', olivaTxt: '#3A5A40'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FAF6F0; color: #3B261D; font-family: 'Inter', system-ui, sans-serif; }
+    .font-serif-title { font-family: 'Playfair Display', Georgia, serif; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <header class="bg-papel border-b border-borde sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-cafe text-papel flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-title text-2xl font-bold text-cacao leading-tight">Punto Seguro</h1>
+          <p class="text-xs sm:text-sm text-caramelo italic">Un lugar para sacarte las dudas sin vergüenza y a tu ritmo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 self-start sm:self-auto">
+        <span id="userBadge" class="px-3.5 py-2 rounded-xl bg-pergamino border border-borde text-xs sm:text-sm font-semibold text-cacao"></span>
+        <button onclick="logout()" class="px-3.5 py-2 rounded-xl border border-borde bg-papel hover:bg-carameloClaro text-xs sm:text-sm font-semibold text-cafe transition-colors">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-crema/70 border-t border-borde">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-2 overflow-x-auto" id="subNavContainer"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div id="appContent" class="fade-in"></div>
+  </main>
+
+  <footer class="bg-papel border-t border-borde mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-cacao/70 text-center sm:text-left">
+      <strong>Punto Seguro</strong> — Portal Estudiante · Práctica Profesionalizante I
+    </div>
+  </footer>
+
+  <!-- Modal Nueva Consulta -->
+  <div id="consultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cacao/40 p-4">
+    <div class="bg-papel border border-borde rounded-2xl shadow-xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-pergamino px-6 py-4 border-b border-borde flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-title text-xl font-bold text-cacao">Iniciar nueva consulta</h3>
+          <p id="modalProfInfo" class="text-xs text-caramelo mt-0.5"></p>
+        </div>
+        <button onclick="closeConsultModal()" class="w-8 h-8 rounded-lg hover:bg-carameloClaro text-cacao flex items-center justify-center text-lg">×</button>
+      </div>
+      <form onsubmit="submitConsultation(event)" class="p-6 space-y-4">
+        <input type="hidden" id="modalProfId" />
+        <div>
+          <label for="modalArea" class="block text-sm font-semibold text-cacao mb-1">Área de ayuda</label>
+          <select id="modalArea" required class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-cacao text-sm focus:outline-none focus:ring-2 focus:ring-caramelo"></select>
+        </div>
+        <div>
+          <label for="modalMessage" class="block text-sm font-semibold text-cacao mb-1">Tu consulta</label>
+          <textarea id="modalMessage" rows="4" required placeholder="Contanos qué te está costando o en qué necesitás orientación..." class="w-full px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-cacao text-sm focus:outline-none focus:ring-2 focus:ring-caramelo resize-none"></textarea>
+        </div>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-pergamino border border-borde cursor-pointer">
+          <input type="checkbox" id="modalAnon" checked class="mt-1 w-4 h-4 accent-cafe rounded" />
+          <div class="text-sm">
+            <span class="font-semibold text-cacao block">Enviar de forma anónima</span>
+            <span class="text-xs text-cacao/75">El docente verá tu mensaje como <strong>"Estudiante Anónimo"</strong>. Luego podrás revelar tu nombre con un clic.</span>
+          </div>
+        </label>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeConsultModal()" class="px-4 py-2 rounded-xl border border-borde text-sm font-medium text-cacao hover:bg-pergamino">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Enviar consulta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-cacao/40 p-4">
+    <div class="bg-papel border border-borde rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+      <div class="p-6">
+        <h3 id="confirmTitle" class="font-serif-title text-lg font-bold text-cacao mb-2">Confirmar</h3>
+        <p id="confirmMessage" class="text-sm text-cacao/80 leading-relaxed"></p>
+      </div>
+      <div class="bg-pergamino/70 px-6 py-3.5 border-t border-borde flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-borde bg-papel text-sm font-medium text-cacao hover:bg-pergamino">Cancelar</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    const STORAGE_KEY = 'punto_seguro_app_v10';
+    const SESSION_KEY = 'punto_seguro_session_v10';
+    const ALL_AREAS = ['Dudas académicas', 'Organización de horarios y estudio', 'Contención emocional', 'Becas y ayudas económicas'];
+
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null') || { role: 'student', id: 'est-sophia', name: 'Sophia Murphy' };
+    const STUDENT_NAME = session.name;
+
+    let state = {
+      tab: 'directory',
+      dirSearch: '',
+      dirArea: 'Todas',
+      editingEventId: null,
+      data: loadData()
+    };
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { window.location.href = 'index.html'; return { professors: [], consultations: [], events: [] }; }
+      return JSON.parse(raw);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state.data = loadData();
+        render();
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = 'index.html';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#039;');
+    }
+
+    function getNowFormatted() {
+      const now = new Date();
+      return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'bg-cacao text-papel px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 fade-in border border-cafe';
+      t.innerHTML = `<span>✓</span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    let pendingConfirm = null;
+    function openConfirmModal(title, msg, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      pendingConfirm = cb;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      pendingConfirm = null;
+    }
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (pendingConfirm) pendingConfirm();
+      closeConfirmModal();
+    });
+
+    function getStatusBadge(status) {
+      if (status === 'Pendiente') return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ambarBg text-ambarTxt border border-amber-200">Pendiente</span>`;
+      if (status === 'Respondida') return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-azulBg text-azulTxt border border-slate-300">Respondida</span>`;
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-olivaBg text-olivaTxt border border-emerald-200">Resuelta</span>`;
+    }
+
+    function getEventTypeBadge(type) {
+      if (type === 'Examen') return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ambarBg text-ambarTxt border border-amber-200">Examen</span>`;
+      if (type === 'Entrega') return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-azulBg text-azulTxt border border-slate-300">Entrega</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-olivaBg text-olivaTxt border border-emerald-200">Bloque de estudio</span>`;
+    }
+
+    function switchTab(t) { state.tab = t; render(); }
+
+    function renderNavigation() {
+      document.getElementById('userBadge').textContent = `🎓 ${STUDENT_NAME}`;
+      const myCount = state.data.consultations.filter(c => c.studentName === STUDENT_NAME).length;
+      const myEventsCount = state.data.events.filter(e => e.studentName === STUDENT_NAME).length;
+      const tabs = [
+        { id: 'directory', label: 'Directorio de Docentes', icon: '📚' },
+        { id: 'consultations', label: `Mis Consultas (${myCount})`, icon: '💬' },
+        { id: 'organizer', label: `Mi Organizador (${myEventsCount})`, icon: '📅' }
+      ];
+      document.getElementById('subNavContainer').innerHTML = tabs.map(t => `
+        <button onclick="switchTab('${t.id}')" class="px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+          t.id === state.tab ? 'border-cafe text-cafe font-semibold' : 'border-transparent text-cacao/70 hover:text-cacao'
+        }"><span>${t.icon}</span><span>${t.label}</span></button>
+      `).join('');
+    }
+
+    function renderDirectory() {
+      const q = state.dirSearch.trim().toLowerCase();
+      const filtered = state.data.professors.filter(p =>
+        (p.name.toLowerCase().includes(q) || p.subject.toLowerCase().includes(q)) &&
+        (state.dirArea === 'Todas' || p.areas.includes(state.dirArea))
+      );
+      return `
+        <section class="space-y-6">
+          <div class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif-title text-2xl font-bold text-cacao">Directorio de Docentes</h2>
+            <p class="text-sm text-cacao/75 mt-1">Buscá por materia o filtrá según lo que necesites hoy. Podés dar el primer paso de forma anónima.</p>
+            <div class="mt-4 relative">
+              <input type="text" id="dirSearchInput" value="${escapeHtml(state.dirSearch)}" oninput="updateDirSearch(this.value)" placeholder="Buscar por nombre del profesor o materia..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-borde bg-crema text-sm text-cacao focus:outline-none focus:ring-2 focus:ring-caramelo" />
+              <span class="absolute left-3.5 top-2.5 text-caramelo">🔍</span>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              ${['Todas', ...ALL_AREAS].map(area => `
+                <button onclick="setDirArea('${area}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+                  state.dirArea === area ? 'bg-cafe text-papel border-cafe' : 'bg-pergamino text-cacao border-borde hover:bg-carameloClaro'
+                }">${area}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${filtered.map(prof => `
+              <article class="bg-papel border border-borde rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="font-serif-title text-xl font-bold text-cacao">${escapeHtml(prof.name)}</h3>
+                      <p class="text-sm font-medium text-caramelo">${escapeHtml(prof.subject)}</p>
+                    </div>
+                    <span class="w-10 h-10 rounded-full bg-pergamino border border-borde flex items-center justify-center text-cafe font-serif-title font-bold">${prof.name.split(' ')[1]?.charAt(0) || 'P'}</span>
+                  </div>
+                  <div class="mt-4 flex flex-wrap gap-1.5">
+                    ${prof.areas.map(a => `<span class="px-2.5 py-1 rounded-lg bg-pergamino text-cafe text-xs font-medium border border-borde">${escapeHtml(a)}</span>`).join('')}
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-borde/70 text-xs text-cacao/80">🕒 <strong>Horarios:</strong> ${escapeHtml(prof.schedule)}</div>
+                </div>
+                <button onclick="openConsultModal('${prof.id}')" class="w-full py-2.5 px-4 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Iniciar consulta</button>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function updateDirSearch(val) {
+      state.dirSearch = val;
+      renderContent();
+      const el = document.getElementById('dirSearchInput');
+      if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+    }
+    function setDirArea(a) { state.dirArea = a; render(); }
+
+    function openConsultModal(profId) {
+      const prof = state.data.professors.find(p => p.id === profId);
+      if (!prof) return;
+      document.getElementById('modalProfId').value = prof.id;
+      document.getElementById('modalProfInfo').textContent = `${prof.name} · ${prof.subject}`;
+      document.getElementById('modalArea').innerHTML = prof.areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      document.getElementById('modalMessage').value = '';
+      document.getElementById('modalAnon').checked = true;
+      const m = document.getElementById('consultModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConsultModal() {
+      const m = document.getElementById('consultModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function submitConsultation(e) {
+      e.preventDefault();
+      const profId = document.getElementById('modalProfId').value;
+      const area = document.getElementById('modalArea').value;
+      const text = document.getElementById('modalMessage').value.trim();
+      const isAnonymous = document.getElementById('modalAnon').checked;
+      if (!text) return;
+      const nowStr = getNowFormatted();
+      state.data.consultations.unshift({
+        id: 'cons-' + Date.now(),
+        professorId: profId, area, status: 'Pendiente', isAnonymous,
+        studentName: STUDENT_NAME, createdAt: nowStr,
+        messages: [{ sender: 'student', text, date: nowStr }]
+      });
+      saveData();
+      closeConsultModal();
+      state.tab = 'consultations';
+      render();
+      showToast(isAnonymous ? 'Consulta enviada en modo anónimo.' : 'Consulta enviada con tu nombre.');
+    }
+
+    function renderConsultations() {
+      const list = state.data.consultations.filter(c => c.studentName === STUDENT_NAME);
+      return `
+        <section class="space-y-5">
+          <div class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif-title text-2xl font-bold text-cacao">Mis Consultas</h2>
+              <p class="text-sm text-cacao/75 mt-1">Seguí tus conversaciones y decidí cuándo revelar tu identidad.</p>
+            </div>
+            <button onclick="switchTab('directory')" class="px-4 py-2 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">+ Nueva consulta</button>
+          </div>
+          ${list.length === 0 ? `<div class="bg-papel border border-borde rounded-2xl p-10 text-center text-sm text-cacao/70">Todavía no enviaste consultas.</div>` : list.map(c => {
+            const prof = state.data.professors.find(p => p.id === c.professorId);
+            const profName = prof ? `${prof.name} (${prof.subject})` : 'Docente';
+            return `
+              <article class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borde/70">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-serif-title text-lg font-bold text-cacao">${escapeHtml(profName)}</h3>
+                      ${getStatusBadge(c.status)}
+                    </div>
+                    <p class="text-xs text-cacao/70 mt-1"><strong>Área:</strong> ${escapeHtml(c.area)} · <strong>Iniciada:</strong> ${escapeHtml(c.createdAt)}</p>
+                  </div>
+                  <button onclick="askRevealIdentity('${c.id}')" class="px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                    c.isAnonymous ? 'bg-pergamino text-cafe border-borde hover:bg-carameloClaro' : 'bg-olivaBg text-olivaTxt border-emerald-200 hover:opacity-80'
+                  }">
+                    ${c.isAnonymous ? '🕶️ Modo Anónimo activo (Revelar)' : `✓ Identidad revelada (${STUDENT_NAME}) · Volver a anónimo`}
+                  </button>
+                </div>
+                <div class="space-y-3">
+                  ${c.messages.map(m => {
+                    const isSt = m.sender === 'student';
+                    return `
+                      <div class="flex flex-col ${isSt ? 'items-end' : 'items-start'}">
+                        <div class="max-w-2xl rounded-2xl px-4 py-3 text-sm border ${isSt ? 'bg-pergamino border-borde' : 'bg-crema border-caramelo/30'}">
+                          <p class="text-xs font-semibold mb-1 ${isSt ? 'text-cafe' : 'text-caramelo'}">${isSt ? (c.isAnonymous ? 'Vos (Anónimo)' : `Vos (${STUDENT_NAME})`) : (prof ? prof.name : 'Docente')} · <span class="font-normal opacity-75">${escapeHtml(m.date)}</span></p>
+                          <p>${escapeHtml(m.text)}</p>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                ${c.status !== 'Resuelta' ? (c.isAnonymous ? `
+                  <div class="bg-pergamino/80 border border-borde rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-xs sm:text-sm text-cacao/85"><strong>¿Querés seguimiento personalizado?</strong> Revelá tu identidad para intercambiar mensajes.</p>
+                    <button onclick="askRevealIdentity('${c.id}')" class="px-4 py-2 rounded-xl bg-caramelo hover:bg-cafe text-papel text-xs font-semibold shrink-0">Revelar mi identidad</button>
+                  </div>
+                ` : `
+                  <form onsubmit="sendFollowUp(event, '${c.id}')" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-borde/70">
+                    <input type="text" id="reply-${c.id}" required placeholder="Escribí un mensaje de seguimiento..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-borde bg-crema text-sm" />
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">Enviar seguimiento</button>
+                  </form>
+                `) : `<p class="text-xs text-olivaTxt font-medium pt-2 border-t border-borde/70">✓ Consulta marcada como resuelta.</p>`}
+              </article>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function askRevealIdentity(id) {
+      const c = state.data.consultations.find(i => i.id === id);
+      if (!c) return;
+      if (c.isAnonymous) {
+        openConfirmModal('Revelar tu identidad', `El docente verá tu nombre (${STUDENT_NAME}) para acompañarte de forma personalizada. ¿Confirmás?`, () => {
+          c.isAnonymous = false; saveData(); render(); showToast('Identidad revelada.');
+        });
+      } else {
+        openConfirmModal('Volver a modo anónimo', 'Tu nombre volverá a ocultarse como "Estudiante Anónimo". ¿Continuar?', () => {
+          c.isAnonymous = true; saveData(); render(); showToast('Volviste a modo anónimo.');
+        });
+      }
+    }
+
+    function sendFollowUp(e, id) {
+      e.preventDefault();
+      const text = document.getElementById(`reply-${id}`).value.trim();
+      if (!text) return;
+      const c = state.data.consultations.find(i => i.id === id);
+      if (!c) return;
+      c.messages.push({ sender: 'student', text, date: getNowFormatted() });
+      c.status = 'Pendiente';
+      saveData(); render(); showToast('Seguimiento enviado.');
+    }
+
+    function renderOrganizer() {
+      const sorted = state.data.events
+        .filter(e => e.studentName === STUDENT_NAME)
+        .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+      const ed = state.editingEventId ? state.data.events.find(e => e.id === state.editingEventId) : null;
+      return `
+        <section class="space-y-6">
+          <div class="bg-papel border border-borde rounded-2xl p-5 sm:p-6 shadow-xs">
+            <h2 class="font-serif-title text-2xl font-bold text-cacao">Mi Organizador Académico</h2>
+            <p class="text-sm text-cacao/75 mt-1">Cargá exámenes, entregas y bloques de estudio ordenados por fecha.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <form onsubmit="saveEvent(event)" class="bg-papel border border-borde rounded-2xl p-5 shadow-xs space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif-title text-lg font-bold text-cacao">${ed ? 'Editar evento' : 'Agregar al cronograma'}</h3>
+                ${ed ? `<button type="button" onclick="cancelEdit()" class="text-xs text-caramelo underline">Cancelar</button>` : ''}
+              </div>
+              <input type="text" id="evTitle" required value="${ed ? escapeHtml(ed.title) : ''}" placeholder="Título (ej. Parcial 1)" class="w-full px-3.5 py-2 rounded-xl border border-borde bg-crema text-sm" />
+              <input type="text" id="evSubject" required value="${ed ? escapeHtml(ed.subject) : ''}" placeholder="Materia" class="w-full px-3.5 py-2 rounded-xl border border-borde bg-crema text-sm" />
+              <select id="evType" class="w-full px-3.5 py-2 rounded-xl border border-borde bg-crema text-sm">
+                ${['Examen', 'Entrega', 'Bloque de estudio'].map(t => `<option value="${t}" ${ed && ed.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <div class="grid grid-cols-2 gap-3">
+                <input type="date" id="evDate" required value="${ed ? ed.date : ''}" class="w-full px-3 py-2 rounded-xl border border-borde bg-crema text-sm" />
+                <input type="time" id="evTime" required value="${ed ? ed.time : ''}" class="w-full px-3 py-2 rounded-xl border border-borde bg-crema text-sm" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-cafe hover:bg-cacao text-papel text-sm font-semibold">${ed ? 'Guardar cambios' : 'Agregar evento'}</button>
+            </form>
+            <div class="lg:col-span-2 space-y-3">
+              ${sorted.length === 0 ? `<div class="bg-papel border border-borde rounded-2xl p-10 text-center text-sm text-cacao/70">Tu cronograma está vacío. Agregá tu próximo examen o bloque de estudio.</div>` : sorted.map(ev => `
+                <article class="bg-papel border border-borde rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2">${getEventTypeBadge(ev.type)} <span class="text-xs font-medium text-caramelo">${escapeHtml(ev.subject)}</span></div>
+                    <h4 class="font-serif-title text-lg font-bold text-cacao mt-1">${escapeHtml(ev.title)}</h4>
+                    <p class="text-xs text-cacao/75">📅 ${formatDisplayDate(ev.date)} · 🕒 ${escapeHtml(ev.time)} hs</p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="startEdit('${ev.id}')" class="px-3 py-1.5 rounded-lg border border-borde bg-pergamino text-cafe text-xs font-semibold">Editar</button>
+                    <button onclick="deleteEvent('${ev.id}')" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-800 text-xs font-semibold">Eliminar</button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const evData = {
+        id: state.editingEventId || ('ev-' + Date.now()),
+        studentName: STUDENT_NAME,
+        title: document.getElementById('evTitle').value.trim(),
+        subject: document.getElementById('evSubject').value.trim(),
+        type: document.getElementById('evType').value,
+        date: document.getElementById('evDate').value,
+        time: document.getElementById('evTime').value
+      };
+      if (state.editingEventId) {
+        const idx = state.data.events.findIndex(x => x.id === state.editingEventId);
+        if (idx !== -1) state.data.events[idx] = evData;
+        state.editingEventId = null;
+      } else {
+        state.data.events.push(evData);
+      }
+      saveData(); render(); showToast('Organizador actualizado.');
+    }
+    function startEdit(id) { state.editingEventId = id; render(); }
+    function cancelEdit() { state.editingEventId = null; render(); }
+    function deleteEvent(id) {
+      state.data.events = state.data.events.filter(e => e.id !== id);
+      saveData(); render(); showToast('Evento eliminado.');
+    }
+
+    function renderContent() {
+      const el = document.getElementById('appContent');
+      if (state.tab === 'directory') el.innerHTML = renderDirectory();
+      else if (state.tab === 'consultations') el.innerHTML = renderConsultations();
+      else el.innerHTML = renderOrganizer();
+    }
+    function render() { renderNavigation(); renderContent(); }
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
